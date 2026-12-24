@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DIST = ROOT / "dist"
@@ -196,8 +196,7 @@ def main():
         full = upstream.read("extras/native_table_full.json")
         table = native_table(source, (BUILD / "limbs.inc").read_text(), default, full)
         files = {
-            "mods/ScriptHookVI.dll": upstream.read("mods/ScriptHookVI.dll"),
-            f"mods/{TABLE}": table,
+            f"optional/ScriptHook-VI-0.6.0/mods/{TABLE}": table,
             "mods/shvi/plugins/Bloodline.asi": plugin,
             "LICENSE.txt": (ROOT / "LICENSE.txt").read_bytes(),
             "Attribution.txt": (ROOT / "Attribution.txt").read_bytes(),

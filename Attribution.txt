@@ -1,4 +1,4 @@
-Bloodline VI 1.0.0
+Bloodline VI 1.0.1
 GPL-3.0-or-later, see LICENSE.txt
 
 Based on UltraGore, which integrates Better Gore 0.16.1,

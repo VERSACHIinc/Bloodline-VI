@@ -1,6 +1,6 @@
 # Bloodline VI
 
-Realistic blood and gore for GTA VI story mode, for VODKA with ScriptHook VI 0.6.0.
+Realistic blood and gore for GTA VI story mode, for VODKA with ScriptHook VI 0.6.0 or newer.
 
 - Floor drops fly along the bullet's path instead of square pool decals
 - Pools that spread under bodies
@@ -12,7 +12,7 @@ Realistic blood and gore for GTA VI story mode, for VODKA with ScriptHook VI 0.6
 
 ## Install
 
-Download [releases/Bloodline-VI-1.0.0.zip](releases/Bloodline-VI-1.0.0.zip), copy its `mods` folder into the `mods` folder next to `vodka.exe` with the game closed, and press F3 in game. See [INSTALL.txt](INSTALL.txt).
+Install [ScriptHook VI](https://github.com/modpapi/scripthook-vi) 0.6.0 or newer first, then download [releases/Bloodline-VI-1.0.1.zip](releases/Bloodline-VI-1.0.1.zip). The archive does not replace ScriptHook VI. Copy its `mods` folder next to `vodka.exe` with the game closed, and follow step 2 of [INSTALL.txt](INSTALL.txt) for the native table. Press F3 in game.
 
 ## Build
 
@@ -22,7 +22,7 @@ Needs Python 3, `rustc` with the `x86_64-pc-windows-msvc` target, `tar` and Linu
 python3 src/package.py
 ```
 
-The script downloads pinned, hash-checked copies of the ScriptHook VI SDK, Better Gore and llvm-mingw, and writes `dist/Bloodline-VI-1.0.0.zip`.
+The script downloads pinned, hash-checked copies of the ScriptHook VI SDK, Better Gore and llvm-mingw, and writes `dist/Bloodline-VI-1.0.1.zip`.
 
 ## License
 

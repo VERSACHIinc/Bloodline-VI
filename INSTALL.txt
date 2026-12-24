@@ -1,5 +1,10 @@
-Bloodline VI 1.0.0
-Realistic blood and gore for GTA VI story mode (VODKA + ScriptHook VI 0.6.0).
+Bloodline VI 1.0.1
+Realistic blood and gore for GTA VI story mode.
+
+REQUIREMENTS
+- VODKA
+- ScriptHook VI 0.6.0 or newer, installed first
+  https://github.com/modpapi/scripthook-vi
 
 FEATURES
 - Floor drops fly along the bullet's path, smaller and fewer the farther they land
@@ -12,10 +17,17 @@ FEATURES
 
 INSTALL (game closed)
 1. Copy everything inside the mods folder of this archive into the mods
-   folder next to vodka.exe. Replace files when asked.
-2. If you have UltraGore, better_gore.asi or VodkaBlood.asi installed,
+   folder next to vodka.exe.
+2. Bloodline VI needs a few game functions that the default ScriptHook VI
+   native table does not name. Do one of these:
+   - ScriptHook VI 0.6.0: copy the mods folder from
+     optional\ScriptHook-VI-0.6.0 next to vodka.exe, replacing the file.
+   - Newer ScriptHook VI: copy extras\native_table_full.json from your
+     ScriptHook VI archive over mods\shvi\natives\1794606036.json.
+     Do not use the 0.6.0 file with a newer ScriptHook VI.
+3. If you have UltraGore, better_gore.asi or VodkaBlood.asi installed,
    remove them from mods\shvi\plugins first. Bloodline VI replaces them.
-3. Start the game and press F3. R restores the defaults.
+4. Start the game and press F3. R restores the defaults.
    Options marked * apply after a game restart.
 
 UNINSTALL
@@ -23,19 +35,30 @@ Delete mods\shvi\plugins\Bloodline.asi.
 
 TROUBLESHOOTING
 mods\shvi\shvi.log lists what started. Lines start with "Bloodline VI:".
+"missing native" there means step 2 was skipped.
 
 -----------------------------------------------------------------------
 
-Bloodline VI 1.0.0
-Реалистичная кровь и расчленёнка для сюжетного режима GTA VI
-(VODKA + ScriptHook VI 0.6.0).
+Bloodline VI 1.0.1
+Реалистичная кровь и расчленёнка для сюжетного режима GTA VI.
+
+ТРЕБОВАНИЯ
+- VODKA
+- ScriptHook VI 0.6.0 или новее, установленный заранее
 
 УСТАНОВКА (игра закрыта)
 1. Скопируйте содержимое папки mods из архива в папку mods рядом
-   с vodka.exe, с заменой файлов.
-2. Если установлены UltraGore, better_gore.asi или VodkaBlood.asi,
+   с vodka.exe.
+2. Моду нужны функции игры, которых нет в стандартной таблице
+   ScriptHook VI. Сделайте одно из двух:
+   - ScriptHook VI 0.6.0: скопируйте папку mods из
+     optional\ScriptHook-VI-0.6.0 рядом с vodka.exe, с заменой.
+   - ScriptHook VI новее: скопируйте extras\native_table_full.json из
+     архива вашего ScriptHook VI поверх mods\shvi\natives\1794606036.json.
+     Файл для 0.6.0 с новым ScriptHook VI не используйте.
+3. Если установлены UltraGore, better_gore.asi или VodkaBlood.asi,
    сначала удалите их из mods\shvi\plugins.
-3. Запустите игру и нажмите F3. R возвращает настройки по умолчанию.
+4. Запустите игру и нажмите F3. R возвращает настройки по умолчанию.
    Пункты со звёздочкой * действуют после перезапуска игры.
 
 УДАЛЕНИЕ
