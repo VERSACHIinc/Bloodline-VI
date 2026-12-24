@@ -1,0 +1,16 @@
+Bloodline VI 1.0.0
+GPL-3.0-or-later, see LICENSE.txt
+
+Based on UltraGore, which integrates Better Gore 0.16.1,
+Copyright (C) 2026 the Better Gore contributors, GPL-3.0-or-later.
+https://github.com/BotzillaX/GTA-6-Better-Gore/tree/6465f0969c03b82d2aff2493123e7b4d839bac88
+
+ScriptHook VI 0.6.0, Copyright (C) 2026 the ScriptHook VI contributors, GPL-3.0-or-later.
+https://github.com/modpapi/scripthook-vi/tree/v0.6.0
+
+GTA VI NativeDB by ScriptHook VI, CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+The default native table is extended with the entries Bloodline VI uses.
+
+Windows C++ runtime and support libraries from llvm-mingw 20260616.
+See licenses/ for the LLVM and MinGW notices.

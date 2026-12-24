@@ -1,0 +1,42 @@
+Bloodline VI 1.0.0
+Realistic blood and gore for GTA VI story mode (VODKA + ScriptHook VI 0.6.0).
+
+FEATURES
+- Floor drops fly along the bullet's path, smaller and fewer the farther they land
+- Pools spread under bodies over a few seconds
+- Blood on clothes and skin where the bullet hit
+- Blood and bodies stay as long as you choose
+- Wall splatter, limping after leg hits, blood trail from the wounded
+- Dismemberment from bullets and explosions (Better Gore)
+- F3 menu in English and Russian, every option explained
+
+INSTALL (game closed)
+1. Copy everything inside the mods folder of this archive into the mods
+   folder next to vodka.exe. Replace files when asked.
+2. If you have UltraGore, better_gore.asi or VodkaBlood.asi installed,
+   remove them from mods\shvi\plugins first. Bloodline VI replaces them.
+3. Start the game and press F3. R restores the defaults.
+   Options marked * apply after a game restart.
+
+UNINSTALL
+Delete mods\shvi\plugins\Bloodline.asi.
+
+TROUBLESHOOTING
+mods\shvi\shvi.log lists what started. Lines start with "Bloodline VI:".
+
+-----------------------------------------------------------------------
+
+Bloodline VI 1.0.0
+Реалистичная кровь и расчленёнка для сюжетного режима GTA VI
+(VODKA + ScriptHook VI 0.6.0).
+
+УСТАНОВКА (игра закрыта)
+1. Скопируйте содержимое папки mods из архива в папку mods рядом
+   с vodka.exe, с заменой файлов.
+2. Если установлены UltraGore, better_gore.asi или VodkaBlood.asi,
+   сначала удалите их из mods\shvi\plugins.
+3. Запустите игру и нажмите F3. R возвращает настройки по умолчанию.
+   Пункты со звёздочкой * действуют после перезапуска игры.
+
+УДАЛЕНИЕ
+Удалите mods\shvi\plugins\Bloodline.asi.
