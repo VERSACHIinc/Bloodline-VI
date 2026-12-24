@@ -12,11 +12,15 @@ const KEYS: [&[u8]; 16] = [
     b"Limit", b"Gait", b"Trail", b"Cut", b"Bullets", b"Boom",
 ];
 
+fn row(key: usize) -> usize {
+    if key == 0 { 0 } else { key + 1 }
+}
+
 fn options(settings: Settings) -> [u16; 192] {
     let mut buffer = [0; 192];
     let mut i = 0;
     for (row, key) in KEYS.iter().enumerate() {
-        let value = settings.index(row);
+        let value = settings.index(self::row(row));
         for &c in *key {
             buffer[i] = c as u16;
             i += 1;
@@ -49,34 +53,47 @@ fn write_number(out: &mut [u8], mut at: usize, value: u32) -> usize {
 }
 
 pub fn profile_text(settings: Settings, out: &mut [u8; 768]) -> usize {
-    let template = PROFILES[settings.cut.min(2) as usize];
     let mut at = 0;
-    for line in template.split(|&c| c == b'\n') {
+    for line in PROFILES[2].split(|&c| c == b'\n') {
         let line = line.strip_suffix(b"\r").unwrap_or(line);
         if line.is_empty() {
             continue;
         }
-        let replaced = if line.starts_with(b"gore_kugeln=") {
-            Some((&b"gore_kugeln="[..], settings.bullet_factor()))
-        } else if line.starts_with(b"gore_explosion=") {
-            Some((&b"gore_explosion="[..], settings.boom_factor()))
+        let number = |key: &'static [u8]| line.starts_with(key).then_some(key);
+        if let Some(key) = number(b"level=") {
+            out[at..at + key.len()].copy_from_slice(key);
+            at = write_number(out, at + key.len(), settings.level());
+        } else if let Some(key) = number(b"gore_kugeln=") {
+            out[at..at + key.len()].copy_from_slice(key);
+            at = write_number(out, at + key.len(), settings.bullet_factor());
+        } else if let Some(key) = number(b"gore_explosion=") {
+            out[at..at + key.len()].copy_from_slice(key);
+            at = write_number(out, at + key.len(), settings.boom_factor());
+        } else if let Some(key) = number(b"explosion_reichweite=") {
+            out[at..at + key.len()].copy_from_slice(key);
+            at = write_number(out, at + key.len(), settings.boom_range() as u32);
+        } else if let Some(key) = number(b"explosion_chance=") {
+            out[at..at + key.len()].copy_from_slice(key);
+            at = write_tenths(out, at + key.len(), settings.boom_chance());
         } else {
-            None
-        };
-        match replaced {
-            Some((key, value)) => {
-                out[at..at + key.len()].copy_from_slice(key);
-                at = write_number(out, at + key.len(), value);
-            }
-            None => {
-                out[at..at + line.len()].copy_from_slice(line);
-                at += line.len();
-            }
+            out[at..at + line.len()].copy_from_slice(line);
+            at += line.len();
         }
         out[at] = b'\n';
         at += 1;
     }
     at
+}
+
+fn write_tenths(out: &mut [u8], at: usize, value: f32) -> usize {
+    let tenths = (value * 10. + 0.5) as u32;
+    let at = write_number(out, at, tenths / 10);
+    if tenths % 10 == 0 {
+        return at;
+    }
+    out[at] = b'.';
+    out[at + 1] = b'0' + (tenths % 10) as u8;
+    at + 2
 }
 
 #[cfg(windows)]
@@ -203,8 +220,8 @@ mod windows {
             let value = unsafe {
                 GetPrivateProfileIntW(section().as_ptr(), key(row).as_ptr(), -1, file.as_ptr())
             };
-            if value < Settings::choices(row) {
-                settings.set(row, value);
+            if value < Settings::choices(super::row(row)) {
+                settings.set(super::row(row), value);
             }
         }
         settings
@@ -231,26 +248,29 @@ mod tests {
     fn windows_section_has_separate_entries_and_double_terminator() {
         let bytes = options(Settings::default());
         let entries = String::from_utf16(&bytes).unwrap();
-        assert!(entries.starts_with("Lang=0\0Drops=2\0Size=1\0Pool=3\0Walls=2\0"));
+        assert!(entries.starts_with("Lang=0\0Drops=2\0Size=1\0Pool=3\0Walls=2\0Reach=0\0Spread=0\0"));
         assert!(entries.contains("Boom=1\0\0"));
         assert!(KEYS.iter().all(|key| key.len() < 8));
-        assert_eq!(KEYS.len(), Settings::ROWS);
+        assert_eq!(KEYS.len() + 1, Settings::ROWS);
     }
 
     #[test]
     fn profile_follows_cut_and_factors() {
         let mut out = [0; 768];
         for cut in 0..3 {
-            for bullets in 0..5 {
-                let s = Settings { cut, bullets, boom: 4, ..Settings::default() };
+            for boom in 0..5 {
+                let s = Settings { cut, boom, bullets: 2, ..Settings::default() };
                 let len = profile_text(s, &mut out);
                 let text = core::str::from_utf8(&out[..len]).unwrap();
                 assert!(text.contains(&format!("level={}\n", cut + 1)));
-                assert!(text.contains(&format!("gore_kugeln={}\n", s.bullet_factor())));
-                assert!(text.contains("gore_explosion=50\n"));
-                assert!(text.contains("enabled=1\n"));
+                assert!(text.contains("gore_kugeln=12\n"));
+                assert!(text.contains(&format!("gore_explosion={}\n", s.boom_factor())));
+                assert!(text.contains(&format!("explosion_reichweite={}\n", s.boom_range())));
                 assert_eq!(text.matches("gore_kugeln=").count(), 1);
+                assert!(text.contains("enabled=1\n"));
             }
         }
+        let len = profile_text(Settings { boom: 0, ..Settings::default() }, &mut out);
+        assert!(core::str::from_utf8(&out[..len]).unwrap().contains("explosion_chance=1.5\n"));
     }
 }

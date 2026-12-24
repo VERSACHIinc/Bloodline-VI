@@ -289,17 +289,30 @@ impl Api {
 #[cfg(windows)]
 unsafe extern "C" {
     fn register_limbs(profile: *const u8, len: usize, level: u32) -> i32;
+    fn bloodline_gore_update(level: u32, bullets: f32, boom: f32, range: f32, chance: f32);
+}
+
+#[cfg(windows)]
+pub fn gore_update(settings: menu::Settings) {
+    unsafe {
+        bloodline_gore_update(
+            settings.level(),
+            settings.bullet_factor() as f32,
+            settings.boom_factor() as f32,
+            settings.boom_range(),
+            settings.boom_chance(),
+        )
+    }
 }
 
 #[cfg(windows)]
 extern "C" fn script(user: *mut c_void) {
     let api = unsafe { &*user.cast::<Api>() };
     let mut settings = config::load();
-    let initial = settings;
     static mut PROFILE: [u8; 768] = [0; 768];
     let profile = unsafe { &mut *&raw mut PROFILE };
     let len = config::profile_text(settings, profile);
-    if unsafe { register_limbs(profile.as_ptr(), len, settings.cut + 1) } != 0 {
+    if unsafe { register_limbs(profile.as_ptr(), len, settings.level()) } != 0 {
         (api.log)(c"Bloodline VI: limb registration failed".as_ptr());
         return;
     }
@@ -372,7 +385,7 @@ extern "C" fn script(user: *mut c_void) {
             || (!growth_available && selected.pool_growth_ms().is_some_and(|d| d > 0))
             || (!clothes_available && selected.clothes)
             || (!corpses_available && selected.max_bodies() > 0);
-        menu.poll(api, &mut settings, initial);
+        menu.poll(api, &mut settings);
         let gait = settings.gait > 0 && gait_available && !unsupported;
         injuries.poll(api, if gait { settings.gait_ms() } else { 0 });
         if marks.pending() {

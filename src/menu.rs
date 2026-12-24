@@ -15,13 +15,16 @@ const SPREAD: [Text; 3] = [[c"Tight", c"Узко"], [c"Normal", c"Обычно"]
 const KEEP: [Text; 5] = [[c"45 s", c"45 с"], [c"2 min", c"2 мин"], [c"5 min", c"5 мин"], [c"15 min", c"15 мин"], [c"60 min", c"60 мин"]];
 const BODIES: [Text; 4] = [[c"Game default", c"Как в игре"], [c"8", c"8"], [c"16", c"16"], [c"32", c"32"]];
 const GAIT: [Text; 4] = [[c"Off", c"Выкл"], [c"4 s", c"4 с"], [c"8 s", c"8 с"], [c"15 s", c"15 с"]];
+const PRESETS: [Text; 5] = [[c"Light", c"Лёгкий"], [c"Realistic", c"Реалистичный"], [c"Hard", c"Жёсткий"], [c"Maximum", c"Максимум"], [c"Custom", c"Свой"]];
 const CUT: [Text; 3] = [[c"Normal", c"Обычно"], [c"More", c"Больше"], [c"All", c"Все"]];
 const BULLETS: [Text; 5] = [[c"2x", c"2x"], [c"6x", c"6x"], [c"12x", c"12x"], [c"25x", c"25x"], [c"50x", c"50x"]];
 const BOOM: [Text; 5] = [[c"4x", c"4x"], [c"8x", c"8x"], [c"16x", c"16x"], [c"32x", c"32x"], [c"50x", c"50x"]];
-pub const GORE: usize = 13;
+pub const GORE: usize = 14;
+const PRESET_ROW: usize = 1;
 type Row = (Text, &'static [Text], [Text; 2]);
-const ROWS: [Row; 16] = [
+const ROWS: [Row; 17] = [
     ([c"Language", c"Язык"], &LANGS, [[c"Menu language.", c"Язык меню."], [c"", c""]]),
+    ([c"Preset", c"Пресет"], &PRESETS, [[c"Sets everything below at once.", c"Настраивает всё ниже одним пунктом."], [c"Change any item and it becomes Custom.", c"Поменяешь пункт, и станет «Свой»."]]),
     ([c"Floor drops", c"Капли на полу"], &DROPS, [[c"How many drops hit the floor after", c"Сколько капель падает на пол после"], [c"a hit. They fly along the bullet.", c"попадания. Летят по ходу пули."]]),
     ([c"Blood size", c"Размер следов крови"], &SIZES, [[c"Size of drops, pools and wall stains.", c"Размер капель, луж и пятен на стенах."], [c"Above 150 % looks more like a movie.", c"Больше 150 % уже кино, а не реализм."]]),
     ([c"Pool under bodies", c"Лужа под трупом"], &POOLS, [[c"Instant: the game's own pool.", c"«Сразу»: обычная лужа игры."], [c"Grows: spreads over 3 to 14 seconds.", c"«Растёт»: растекается за 3–14 секунд."]]),
@@ -34,9 +37,9 @@ const ROWS: [Row; 16] = [
     ([c"Targets per 75 ms", c"Целей за 75 мс"], &LIMITS, [[c"How many wounded are handled at once.", c"Сколько раненых обрабатывать за раз."], [c"More looks better but costs more.", c"Больше: красивее, но тяжелее для ПК."]]),
     ([c"Limp after leg hit", c"Хромота после ранения в ногу"], &GAIT, [[c"How many seconds an NPC limps", c"Сколько секунд NPC хромает"], [c"after being shot in the leg.", c"после попадания в ногу."]]),
     ([c"Blood trail when walking", c"Кровавый след при ходьбе"], &SWITCH, [[c"The wounded leave drops on the floor", c"Раненый оставляет капли на полу,"], [c"while they walk.", c"пока ходит."]]),
-    ([c"Dismemberment *", c"Отрывание конечностей *"], &CUT, [[c"What can come off from gunshots.", c"Что может оторваться от выстрелов."], [c"All: any part of the body.", c"«Все»: любые части тела."]]),
-    ([c"Bullet gore *", c"Гор от пуль *"], &BULLETS, [[c"How hard bullets tear the body.", c"Насколько сильно пули рвут тело."], [c"More: pieces come off more often.", c"Больше: чаще отрывает куски."]]),
-    ([c"Explosion gore *", c"Гор от взрывов *"], &BOOM, [[c"How hard explosions tear the body.", c"Насколько сильно взрывы рвут тело."], [c"More: blown apart more often.", c"Больше: чаще разносит на части."]]),
+    ([c"Dismemberment", c"Отрывание конечностей"], &CUT, [[c"What can come off from gunshots.", c"Что может оторваться от выстрелов."], [c"All: any part of the body.", c"«Все»: любые части тела."]]),
+    ([c"Bullet gore", c"Гор от пуль"], &BULLETS, [[c"How hard bullets tear the body.", c"Насколько сильно пули рвут тело."], [c"More: pieces come off more often.", c"Больше: чаще отрывает куски."]]),
+    ([c"Explosion gore", c"Гор от взрывов"], &BOOM, [[c"How hard explosions tear the body.", c"Насколько сильно взрывы рвут тело."], [c"More: blown apart more often.", c"Больше: чаще разносит на части."]]),
 ];
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -67,8 +70,8 @@ impl Default for Settings {
             size: 1,
             pool: 3,
             walls: 2,
-            reach: 1,
-            spread: 1,
+            reach: 0,
+            spread: 0,
             clothes: true,
             keep: 2,
             bodies: 2,
@@ -82,6 +85,23 @@ impl Default for Settings {
     }
 }
 
+const fn values(
+    drops: u32, size: u32, pool: u32, walls: u32, reach: u32, spread: u32, clothes: bool, keep: u32,
+    bodies: u32, limit: u32, gait: u32, trail: bool, cut: u32, bullets: u32, boom: u32,
+) -> Settings {
+    Settings {
+        lang: 0, drops, size, pool, walls, reach, spread, clothes, keep, bodies, limit, gait, trail, cut,
+        bullets, boom,
+    }
+}
+
+const PRESET_VALUES: [Settings; 4] = [
+    values(1, 0, 1, 1, 0, 0, true, 1, 0, 1, 1, false, 0, 0, 0),
+    values(2, 1, 3, 2, 0, 0, true, 2, 2, 2, 2, true, 1, 2, 1),
+    values(3, 2, 4, 3, 1, 1, true, 3, 2, 2, 3, true, 1, 3, 3),
+    values(4, 4, 4, 3, 2, 2, true, 4, 3, 3, 3, true, 2, 4, 4),
+];
+
 impl Settings {
     pub const ROWS: usize = ROWS.len();
 
@@ -92,6 +112,7 @@ impl Settings {
     pub fn index(self, row: usize) -> u32 {
         [
             self.lang,
+            self.preset(),
             self.drops,
             self.size,
             self.pool,
@@ -113,26 +134,44 @@ impl Settings {
     pub fn set(&mut self, row: usize, value: u32) {
         match row {
             0 => self.lang = value,
-            1 => self.drops = value,
-            2 => self.size = value,
-            3 => self.pool = value,
-            4 => self.walls = value,
-            5 => self.reach = value,
-            6 => self.spread = value,
-            7 => self.clothes = value != 0,
-            8 => self.keep = value,
-            9 => self.bodies = value,
-            10 => self.limit = value,
-            11 => self.gait = value,
-            12 => self.trail = value != 0,
-            13 => self.cut = value,
-            14 => self.bullets = value,
+            1 => {
+                if let Some(&preset) = PRESET_VALUES.get(value as usize) {
+                    *self = Self { lang: self.lang, ..preset };
+                }
+            }
+            2 => self.drops = value,
+            3 => self.size = value,
+            4 => self.pool = value,
+            5 => self.walls = value,
+            6 => self.reach = value,
+            7 => self.spread = value,
+            8 => self.clothes = value != 0,
+            9 => self.keep = value,
+            10 => self.bodies = value,
+            11 => self.limit = value,
+            12 => self.gait = value,
+            13 => self.trail = value != 0,
+            14 => self.cut = value,
+            15 => self.bullets = value,
             _ => self.boom = value,
         }
     }
 
+    pub fn preset(self) -> u32 {
+        PRESET_VALUES
+            .iter()
+            .position(|p| Self { lang: self.lang, ..*p } == self)
+            .unwrap_or(PRESET_VALUES.len()) as u32
+    }
+
     fn change(&mut self, row: usize, delta: i32) {
-        let next = (self.index(row) as i32 + delta).rem_euclid(Self::choices(row) as i32) as u32;
+        let choices = if row == PRESET_ROW { PRESET_VALUES.len() } else { Self::choices(row) as usize };
+        let current = self.index(row).min(choices as u32);
+        let next = if row == PRESET_ROW && current as usize == choices {
+            if delta > 0 { 0 } else { choices as u32 - 1 }
+        } else {
+            (current as i32 + delta).rem_euclid(choices as i32) as u32
+        };
         self.set(row, next);
     }
 
@@ -178,6 +217,18 @@ impl Settings {
 
     pub fn boom_factor(self) -> u32 {
         [4, 8, 16, 32, 50][self.boom as usize]
+    }
+
+    pub fn boom_range(self) -> f32 {
+        [2., 3., 3., 4., 4.][self.boom as usize]
+    }
+
+    pub fn boom_chance(self) -> f32 {
+        [1.5, 2., 4., 8., 10.][self.boom as usize]
+    }
+
+    pub fn level(self) -> u32 {
+        self.cut.min(2) + 1
     }
 }
 
@@ -317,24 +368,20 @@ mod overlay {
             }
         }
 
-        pub fn poll(&mut self, api: &Api, current: &mut Settings, initial: Settings) {
+        pub fn poll(&mut self, api: &Api, current: &mut Settings) {
             let before = self.draft;
             if before.is_some() {
                 (api.block_input)(1);
             }
             if let Some(next) = self.key(INPUT.pop(), *current) {
                 if crate::config::save(next) {
+                    if next.gore_differs(*current) {
+                        crate::gore_update(next);
+                    }
                     *current = next;
                     self.draft = None;
                     let l = next.lang.min(1) as usize;
-                    let message = if next.gore_differs(initial) {
-                        [
-                            c"Saved. Dismemberment changes after a game restart.",
-                            c"Сохранено. Конечности: после перезапуска игры.",
-                        ][l]
-                    } else {
-                        [c"Bloodline VI: saved", c"Bloodline VI: сохранено"][l]
-                    };
+                    let message = [c"Bloodline VI: saved", c"Bloodline VI: сохранено"][l];
                     (api.notify)(message.as_ptr(), 3500);
                     (api.log)(message.as_ptr());
                 } else {
@@ -350,10 +397,10 @@ mod overlay {
             if before.is_none() {
                 (api.block_input)(1);
             }
-            self.draw(api, draft, initial);
+            self.draw(api, draft);
         }
 
-        fn draw(&self, api: &Api, draft: Settings, initial: Settings) {
+        fn draw(&self, api: &Api, draft: Settings) {
             const ROW: f32 = 0.036;
             const TOP: f32 = 0.14;
             let l = draft.lang.min(1) as usize;
@@ -399,8 +446,6 @@ mod overlay {
                 [c"Could not save. Check Bloodline.ini.", c"Не удалось сохранить. Проверь Bloodline.ini."]
             } else if self.effects_unavailable {
                 [c"Some effects are unavailable, see shvi.log.", c"Часть эффектов недоступна, см. shvi.log."]
-            } else if draft.gore_differs(initial) || self.row >= GORE {
-                [c"* applies after a game restart.", c"* действует после перезапуска игры."]
             } else {
                 [c"Arrows: select and change", c"Стрелки: выбор и изменение"]
             };
@@ -493,7 +538,7 @@ mod tests {
     #[test]
     fn every_setting_round_trips_through_its_displayed_choices() {
         let base = Settings::default();
-        for row in 0..ROWS.len() {
+        for row in (0..ROWS.len()).filter(|&r| r != PRESET_ROW) {
             assert!(base.index(row) < Settings::choices(row));
             let mut value = base;
             let choices = Settings::choices(row);
@@ -501,7 +546,7 @@ mod tests {
                 value.change(row, 1);
                 assert_eq!(value.index(row), (base.index(row) + step) % choices);
                 for other in 0..ROWS.len() {
-                    if other != row {
+                    if other != row && other != PRESET_ROW {
                         assert_eq!(value.index(other), base.index(other));
                     }
                 }
@@ -525,5 +570,34 @@ mod tests {
         gore.cut = 2;
         assert!(gore.gore_differs(Settings::default()));
         assert_eq!(Settings::default().pool_growth_ms(), Some(7000));
+    }
+
+    #[test]
+    fn presets_cycle_and_hand_edits_become_custom() {
+        assert_eq!(Settings::default().preset(), 1);
+        let mut s = Settings { lang: 1, ..Settings::default() };
+        assert_eq!(s.preset(), 1);
+        for want in [2, 3, 0, 1] {
+            s.change(PRESET_ROW, 1);
+            assert_eq!(s.preset(), want);
+            assert_eq!(s.lang, 1);
+        }
+        s.change(2, 1);
+        assert_eq!(s.preset(), 4);
+        assert_eq!(s.index(PRESET_ROW), 4);
+        s.change(PRESET_ROW, 1);
+        assert_eq!(s.preset(), 0);
+        s.change(2, 1);
+        s.change(PRESET_ROW, -1);
+        assert_eq!(s.preset(), 3);
+        for (i, a) in PRESET_VALUES.iter().enumerate() {
+            for b in &PRESET_VALUES[i + 1..] {
+                assert_ne!(a, b);
+            }
+            for row in (0..ROWS.len()).filter(|&r| r != PRESET_ROW) {
+                assert!(a.index(row) < Settings::choices(row));
+            }
+        }
+        assert_eq!(PRESET_VALUES[3].level(), 3);
     }
 }

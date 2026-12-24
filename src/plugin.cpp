@@ -57,24 +57,32 @@ static_assert(sections(0) == original_sections && sections(4) == original_sectio
 Patch regular_sections;
 std::int32_t applied_sections;
 
+bool write_sections(std::int32_t wanted) {
+    auto* mask = regular_sections.imm;
+    if (!mask) return false;
+    const auto current = ReadImm(mask);
+    if (current == wanted) return true;
+    if (current != original_sections && current != applied_sections) {
+        Log("regular limb sections: skipped, filter changed to %08X", static_cast<unsigned>(current));
+        return false;
+    }
+    if (!WriteImm(mask, wanted)) {
+        Log("regular limb sections: write failed (VirtualProtect %lu)", GetLastError());
+        return false;
+    }
+    applied_sections = wanted;
+    return ReadImm(mask) == wanted;
+}
+
 void apply_sections(std::uint8_t* hit) {
-    const auto wanted = sections(active_level);
-    if (wanted == original_sections) return;
     auto* mask = hit + 3;
     const auto before = ReadImm(mask);
     if (before != original_sections)
         return Log("regular limb sections: skipped unexpected filter %08X", static_cast<unsigned>(before));
-    if (!WriteImm(mask, wanted))
-        return Log("regular limb sections: write failed (VirtualProtect %lu)", GetLastError());
     regular_sections = {mask, original_sections};
-    applied_sections = wanted;
-    const auto actual = ReadImm(mask);
-    if (actual != wanted) {
-        Log("regular limb sections: readback failed, expected %08X, got %08X",
-            static_cast<unsigned>(wanted), static_cast<unsigned>(actual));
-        return restore_sections("rollback");
-    }
-    Log("regular limb sections: level %u, readback %08X", active_level, static_cast<unsigned>(actual));
+    applied_sections = original_sections;
+    if (!write_sections(sections(active_level))) return restore_sections("rollback");
+    Log("regular limb sections: level %u, readback %08X", active_level, static_cast<unsigned>(ReadImm(mask)));
 }
 
 void restore_sections(const char* action) {
@@ -84,17 +92,22 @@ void restore_sections(const char* action) {
     if (current == applied_sections) {
         if (!WriteImm(mask, original))
             return Log("regular limb sections: %s restore failed (VirtualProtect %lu)", action, GetLastError());
-        const auto actual = ReadImm(mask);
-        if (actual != original) {
-            Log("regular limb sections: %s restore failed, expected %08X, got %08X",
-                action, static_cast<unsigned>(original), static_cast<unsigned>(actual));
-            if (actual == applied_sections) return;
-        }
     } else if (current != original) {
         Log("regular limb sections: %s skipped, filter changed to %08X", action, static_cast<unsigned>(current));
     }
     regular_sections = {};
 }
+}
+
+extern "C" void bloodline_gore_update(std::uint32_t level, float bullets, float boom, float range, float chance) {
+    active_level = level;
+    const auto factor = [](float f) { return f > 0.0f && f <= 50.0f ? f : 1.0f; };
+    g_set.bulletFactor = factor(bullets);
+    g_set.boomFactor = factor(boom);
+    g_set.boomRange = range >= 0.5f && range <= 10.0f ? range : 1.0f;
+    g_set.boomChance = chance > 0.0f && chance <= 10.0f ? chance : 1.0f;
+    write_sections(sections(level));
+    g_tablesMs = 0;
 }
 
 extern "C" int register_limbs(const char* data, std::size_t length, std::uint32_t level) {

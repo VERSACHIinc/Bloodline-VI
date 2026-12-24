@@ -1,4 +1,4 @@
-Bloodline VI 1.0.1
+Bloodline VI 1.1.0
 Realistic blood and gore for GTA VI story mode.
 
 REQUIREMENTS
@@ -13,7 +13,8 @@ FEATURES
 - Blood and bodies stay as long as you choose
 - Wall splatter, limping after leg hits, blood trail from the wounded
 - Dismemberment from bullets and explosions (Better Gore)
-- F3 menu in English and Russian, every option explained
+- Presets: Light, Realistic, Hard, Maximum, or tune every option yourself
+- F3 menu in English and Russian, every option explained, changes apply at once
 
 INSTALL (game closed)
 1. Copy everything inside the mods folder of this archive into the mods
@@ -27,8 +28,8 @@ INSTALL (game closed)
      Do not use the 0.6.0 file with a newer ScriptHook VI.
 3. If you have UltraGore, better_gore.asi or VodkaBlood.asi installed,
    remove them from mods\shvi\plugins first. Bloodline VI replaces them.
-4. Start the game and press F3. R restores the defaults.
-   Options marked * apply after a game restart.
+4. Start the game and press F3. Pick a preset, or tune the options below it.
+   Changes apply at once. R restores the defaults.
 
 UNINSTALL
 Delete mods\shvi\plugins\Bloodline.asi.
@@ -39,7 +40,7 @@ mods\shvi\shvi.log lists what started. Lines start with "Bloodline VI:".
 
 -----------------------------------------------------------------------
 
-Bloodline VI 1.0.1
+Bloodline VI 1.1.0
 Реалистичная кровь и расчленёнка для сюжетного режима GTA VI.
 
 ТРЕБОВАНИЯ
@@ -58,8 +59,8 @@ Bloodline VI 1.0.1
      Файл для 0.6.0 с новым ScriptHook VI не используйте.
 3. Если установлены UltraGore, better_gore.asi или VodkaBlood.asi,
    сначала удалите их из mods\shvi\plugins.
-4. Запустите игру и нажмите F3. R возвращает настройки по умолчанию.
-   Пункты со звёздочкой * действуют после перезапуска игры.
+4. Запустите игру и нажмите F3. Выберите пресет или настройте пункты под ним.
+   Изменения применяются сразу. R возвращает настройки по умолчанию.
 
 УДАЛЕНИЕ
 Удалите mods\shvi\plugins\Bloodline.asi.

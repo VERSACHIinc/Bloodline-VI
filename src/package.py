@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DIST = ROOT / "dist"
@@ -125,6 +125,16 @@ def limb_source():
         "if (dump || scaledNow)": 'if (dump || scaledNow) Log("regular hit tables: %d", regular);\n    if (dump || scaledNow)',
     }
     for pattern, replacement in changes.items():
+        if source.count(pattern) != 1:
+            raise ValueError(f"Unexpected gore source: {pattern}")
+        source = source.replace(pattern, replacement)
+    live = {
+        "if (!known) g_scaled.push_back({at, original, want});": "if (!known) g_scaled.push_back({at, original, want});\n    else known->ours = want;",
+        "else if (u->use == kBoom && g_set.boomRange != 1.0f) scaledNow += Keep(s, Bits(limit * g_set.boomRange));": "else if (u->use == kBoom) scaledNow += Keep(s, Bits(limit * g_set.boomRange));",
+        "if (maximum || (u->use == kBoom && g_set.boomChance != 1.0f)) {": "if (u->use == kBoom || u->use == kGun) {",
+        "const float want = visual_chance(chance, g_set.boomChance, maximum);": "const float want = visual_chance(chance, u->use == kBoom ? g_set.boomChance : 1.0f, maximum);",
+    }
+    for pattern, replacement in live.items():
         if source.count(pattern) != 1:
             raise ValueError(f"Unexpected gore source: {pattern}")
         source = source.replace(pattern, replacement)
