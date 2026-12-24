@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/cover.jpg" alt="Bloodline VI" width="100%">
+</p>
+
 # Bloodline VI
 
 **Realistic blood and gore for GTA VI story mode.**
@@ -5,6 +9,18 @@
 Drops that fly along the bullet's path, pools that spread under bodies, blood on clothes where the bullet hit, and dismemberment from bullets and explosions. Pick a preset in the F3 menu or tune every option yourself. Every change applies at once, without a restart.
 
 [**Download the latest release**](https://github.com/VERSACHIinc/Bloodline-VI/releases/latest)
+
+## Screenshots
+
+| Spreading pool | Blood on clothes |
+|:---:|:---:|
+| [<img src="docs/images/pool.jpg" alt="Pool of blood under a body on the road" width="420">](docs/images/pool.jpg) | [<img src="docs/images/bloody-clothes.jpg" alt="Blood on the clothes of a body in a parking lot" width="420">](docs/images/bloody-clothes.jpg) |
+
+<p align="center">
+  <a href="docs/images/road.jpg"><img src="docs/images/road.jpg" alt="Blood splattered across the road" width="100%"></a>
+  <br>
+  <b>Blood across the road</b>
+</p>
 
 ## Features
 
